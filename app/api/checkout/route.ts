@@ -1,32 +1,28 @@
-import { NextResponse } from "next/server"
-// @ts-ignore
-import { validateCartItems } from "use-shopping-cart/utilities"
-
-import { inventory } from "@/config/inventory"
-import { stripe } from "@/lib/stripe"
+import { NextResponse } from "next/server";
+import { razorpay } from "@/lib/razorpay";
 
 export async function POST(request: Request) {
-    const cartDetails = await request.json()
-    const origin = request.headers.get("origin")
-    const cartItems = validateCartItems(inventory, cartDetails)
-    const session= await stripe.checkout.sessions.create({
-        submit_type: "pay",
-        mode: "payment",
-        payment_method_types: ["card"],
-        billing_address_collection: "auto",
-        shipping_address_collection: {
-            allowed_countries: ['IN'],
-        },
-        
-        shipping_options: [
-            {
-                shipping_rate: "shr_1Ns7EvSAGoSzSFwOA5Tqxw6W",
-            },
-        ],
-        line_items: cartItems,
-        success_url: `${origin}/success?session_id={CHECKOUT_SESSION_ID}`,
-        cancel_url: `${origin}/cart`,
-    })
-    return NextResponse.json(session)
+  try {
+    const cartDetails = await request.json();
 
+    // Calculate total amount from cart
+    const totalAmount = Object.values(cartDetails).reduce((acc: number, item: any) => {
+      return acc + item.price * item.quantity;
+    }, 0);
+
+    const shipping = 6000; // ₹60 (in paise)
+    const amountInPaise = totalAmount + shipping;
+
+    const order = await razorpay.orders.create({
+      amount: amountInPaise,
+      currency: "INR",
+      receipt: `receipt_${Date.now()}`,
+      payment_capture: 1,
+    });
+
+    return NextResponse.json({ orderId: order.id, amount: amountInPaise });
+  } catch (error: any) {
+    console.error("Razorpay Order Creation Error:", error?.message || error);
+    return NextResponse.json({ error: error?.message || "Internal server error" }, { status: 500 });
+  }
 }

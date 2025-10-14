@@ -9,6 +9,7 @@ import { SiteBlob } from "@/components/site-blob"
 import { SiteFooter } from "@/components/site-footer"
 import { SiteHeader } from "@/components/site-header"
 import { IceCream } from "lucide-react"
+import Script from "next/script";
 
 export const metadata: Metadata = {
   title: siteConfig.name,
@@ -26,23 +27,28 @@ export default function RootLayout({ children }: RootLayoutProps) {
   return (
     <>
       <html lang="en" suppressHydrationWarning>
-        <head />
+        <head>
+          <Script
+            src="https://checkout.razorpay.com/v1/checkout.js"
+            strategy="beforeInteractive"
+          />
+        </head>
         <body
           className={cn(
             "min-h-screen bg-background font-sans antialiased",
             fontSans.variable
           )}
         >
-          
+
           <div className="relative flex min-h-screen flex-col">
-          <Providers>
-            <SiteHeader />
-            <SiteBlob />
-            <div className="flex-1">{children}</div>
-            <SiteFooter />
+            <Providers>
+              <SiteHeader />
+              <SiteBlob />
+              <div className="flex-1">{children}</div>
+              <SiteFooter />
             </Providers>
           </div>
-          
+
         </body>
       </html>
     </>

@@ -1,16 +1,16 @@
-import Link from "next/link"
-
-import { stripe } from "@/lib/stripe"
-import { CheckoutSession } from "@/components/checkout-session"
-
+import Link from "next/link";
 
 interface Props {}
 
-export default async function Page() {
+export default function SuccessPage({}: Props) {
   return (
     <main className="grid min-h-full place-items-center px-6 py-24 sm:py-32 lg:px-8">
-      <div className="text-center">
-        {/* Checkout session */}
+      <div className="text-center max-w-md">
+        <h1 className="text-4xl font-bold text-green-600 mb-4">Payment Successful!</h1>
+        <p className="text-lg text-gray-700 mb-8">
+          Thank you for your purchase. Your payment was processed successfully using Razorpay.
+        </p>
+
         <div className="mt-10 flex items-center justify-center gap-x-6">
           <Link
             href="/"
@@ -18,11 +18,12 @@ export default async function Page() {
           >
             Go back home
           </Link>
-          <a href="#" className="text-sm font-semibold">
+
+          <a href="mailto:piserla.srinivas2201@gmail.com" className="text-sm font-semibold text-indigo-600 hover:underline">
             Contact support <span aria-hidden="true">&rarr;</span>
           </a>
         </div>
       </div>
     </main>
-  )
+  );
 }
